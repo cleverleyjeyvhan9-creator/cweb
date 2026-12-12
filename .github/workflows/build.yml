@@ -12,8 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.6.0
+      - name: Cari proyek
+        run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then echo "settings.gradle tidak ditemukan. Isi repo:"; find . -not -path './.git*'; exit 1; fi
+          echo "PROJECT_DIR=$(dirname "$f")" >> "$GITHUB_ENV"
       - run: gradle build --no-daemon
+        working-directory: ${{ env.PROJECT_DIR }}
       - uses: actions/upload-artifact@v4
         with:
           name: cwebplacement-26.3
-          path: build/libs/*.jar
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
